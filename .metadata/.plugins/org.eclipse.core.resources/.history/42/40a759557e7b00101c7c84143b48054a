@@ -1,0 +1,21 @@
+package com.example.assesment.kafka;
+
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AssessmentEventProducer {
+
+    private final KafkaTemplate<String, String> kafkaTemplate;
+
+    public AssessmentEventProducer(KafkaTemplate<String, String> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
+
+    public void sendEvent(String message) {
+        kafkaTemplate.send("assessment-submitted", message);
+        System.out.println("📤 Sent event to Kafka: " + message);
+    }
+}
+
+

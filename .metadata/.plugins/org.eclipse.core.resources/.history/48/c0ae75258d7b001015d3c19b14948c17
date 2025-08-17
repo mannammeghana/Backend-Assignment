@@ -1,0 +1,20 @@
+package com.example.classroom.kafka;
+
+import com.example.classroom.events.ClassCreatedEvent;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ClassroomEventProducer {
+
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+
+    public ClassroomEventProducer(KafkaTemplate<String, Object> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
+
+    public void sendClassCreatedEvent(ClassCreatedEvent event) {
+        kafkaTemplate.send("class-created-topic", event);
+        System.out.println("📤 Published ClassCreatedEvent: " + event.getClassId());
+    }
+}

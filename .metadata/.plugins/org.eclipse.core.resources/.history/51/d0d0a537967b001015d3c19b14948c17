@@ -1,0 +1,55 @@
+package com.example.classroom.service;
+
+import com.example.classroom.kafka.ClassroomEventProducer;
+import com.example.classroom.model.Classroom;
+import com.example.classroom.repository.ClassroomRepository;
+import com.example.classroom.events.ClassCreatedEvent;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ClassroomService {
+
+    private final ClassroomRepository repository;
+    private final ClassroomEventProducer eventProducer;
+
+    public ClassroomService(ClassroomRepository repository, ClassroomEventProducer eventProducer) {
+        this.repository = repository;
+        this.eventProducer = eventProducer;
+    }
+
+    public Classroom createClassroom(Classroom classroom) {
+        Classroom saved = repository.save(classroom);
+        // 🔥 Send Kafka event using ClassCreatedEvent
+        ClassCreatedEvent event = new ClassCreatedEvent(saved.getId(), saved.getClassName());
+        eventProducer.sendClassCreatedEvent(event);
+        return saved;
+    }
+
+    public List<Classroom> getAllClassrooms() {
+        return repository.findAll();
+    }
+
+    public Optional<Classroom> getClassroomById(Long id) {
+        return repository.findById(id);
+    }
+
+    public Classroom updateClassroom(Long id, Classroom updated) {
+        return repository.findById(id).map(existing -> {
+            existing.setClassName(updated.getClassName()); // ✅ now matches entity
+            Classroom saved = repository.save(existing);
+
+            // 🔥 Send Kafka event for update
+            eventProducer.sendClassroomEvent("Updated classroom with ID: " + saved.getId());
+            return saved;
+        }).orElse(null);
+    }
+
+    public void deleteClassroom(Long id) {
+        repository.deleteById(id);
+        // 🔥 Send Kafka event for delete
+        eventProducer.sendClassroomEvent("Deleted classroom with ID: " + id);
+    }
+}

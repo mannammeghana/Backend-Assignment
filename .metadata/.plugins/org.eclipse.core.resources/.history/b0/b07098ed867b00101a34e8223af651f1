@@ -1,0 +1,47 @@
+
+package com.example.classroom.service;
+
+import com.example.classroom.model.Classroom;
+import com.example.classroom.repository.ClassroomRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ClassroomService {
+
+    private final ClassroomRepository repository;
+
+    public ClassroomService(ClassroomRepository repository) {
+        this.repository = repository;
+    }
+
+    public Classroom createClassroom(Classroom classroom) {
+        return repository.save(classroom);
+    }
+
+    public List<Classroom> getAllClassrooms() {
+        return repository.findAll();
+    }
+
+    public Optional<Classroom> getClassroomById(Long id) {
+        return repository.findById(id);
+    }
+
+    public Classroom updateClassroom(Long id, Classroom updated) {
+        return repository.findById(id)
+                .map(existing -> {
+                    existing.setCourseId(updated.getCourseId());
+                    existing.setTitle(updated.getTitle());
+                    existing.setScheduledTime(updated.getScheduledTime());
+                    existing.setDurationMinutes(updated.getDurationMinutes());
+                    return repository.save(existing);
+                })
+                .orElseThrow(() -> new RuntimeException("Classroom not found"));
+    }
+
+    public void deleteClassroom(Long id) {
+        repository.deleteById(id);
+    }
+}
